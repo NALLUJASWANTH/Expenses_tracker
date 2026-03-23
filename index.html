@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker — Smart Spending</title>
+    <meta name="description"
+        content="Track your daily expenses across categories like Food, Groceries, Transport, and more with this beautiful expense tracker.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ===== RESET & BASE ===== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.7);
+            --bg-glass: rgba(255, 255, 255, 0.04);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-cyan: #06b6d4;
+            --accent-indigo: #6366f1;
+            --shadow-glow: 0 0 40px rgba(99, 102, 241, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===== ANIMATED BACKGROUND ===== */
+        .bg-orbs {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bg-orbs .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.3;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .bg-orbs .orb:nth-child(1) {
+            width: 500px;
+            height: 500px;
+            background: var(--accent-purple);
+            top: -10%;
+            left: -5%;
+            animation-delay: 0s;
+        }
+
+        .bg-orbs .orb:nth-child(2) {
+            width: 400px;
+            height: 400px;
+            background: var(--accent-blue);
+            top: 50%;
+            right: -10%;
+            animation-delay: -7s;
+        }
+
+        .bg-orbs .orb:nth-child(3) {
+            width: 350px;
+            height: 350px;
+            background: var(--accent-pink);
+            bottom: -10%;
+            left: 30%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(30px, -30px) scale(1.05);
+            }
+
+            66% {
+                transform: translate(-20px, 20px) scale(0.95);
+            }
+        }
+
+        /* ===== LAYOUT ===== */
+        .app {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 20px 60px;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 36px;
+            animation: fadeDown 0.6s ease;
+        }
+
+        .header-left h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #c084fc, #818cf8, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .header-left p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 2px;
+        }
+
+        .btn-add {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-purple));
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 24px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(99, 102, 241, 0.5);
+        }
+
+        /* ===== SUMMARY CARDS ===== */
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+            animation: fadeUp 0.5s ease 0.1s both;
+        }
+
+        .summary-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .summary-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .summary-card .icon-ring {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 14px;
+        }
+
+        .summary-card .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            font-weight: 600;
+        }
+
+        .summary-card .value {
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .summary-card .badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            font-size: 0.7rem;
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+
+        .sc-total .icon-ring {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--accent-indigo);
+        }
+
+        .sc-total .value {
+            color: var(--accent-indigo);
+        }
+
+        .sc-today .icon-ring {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+        }
+
+        .sc-today .value {
+            color: var(--accent-green);
+        }
+
+        .sc-month .icon-ring {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-orange);
+        }
+
+        .sc-month .value {
+            color: var(--accent-orange);
+        }
+
+        .sc-count .icon-ring {
+            background: rgba(236, 72, 153, 0.15);
+            color: var(--accent-pink);
+        }
+
+        .sc-count .value {
+            color: var(--accent-pink);
+        }
+
+        /* ===== CATEGORY CARDS ===== */
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            border-radius: 4px;
+            background: var(--accent-purple);
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            margin-bottom: 36px;
+            animation: fadeUp 0.5s ease 0.2s both;
+        }
+
+        .cat-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            padding: 18px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cat-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius-md);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .cat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .cat-card:hover::after {
+            opacity: 1;
+        }
+
+        .cat-card.active {
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .cat-card .cat-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: block;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cat-card .cat-name {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            position: relative;
+            z-index: 1;
+        }
+
+        .cat-card .cat-amount {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Category colors */
+        .cat-food .cat-amount {
+            color: #f97316;
+        }
+
+        .cat-food::after {
+            background: radial-gradient(circle at center, rgba(249, 115, 22, 0.08), transparent 70%);
+        }
+
+        .cat-food.active {
+            border-color: rgba(249, 115, 22, 0.4);
+        }
+
+        .cat-groceries .cat-amount {
+            color: #22c55e;
+        }
+
+        .cat-groceries::after {
+            background: radial-gradient(circle at center, rgba(34, 197, 94, 0.08), transparent 70%);
+        }
+
+        .cat-groceries.active {
+            border-color: rgba(34, 197, 94, 0.4);
+        }
+
+        .cat-transport .cat-amount {
+            color: #3b82f6;
+        }
+
+        .cat-transport::after {
+            background: radial-gradient(circle at center, rgba(59, 130, 246, 0.08), transparent 70%);
+        }
+
+        .cat-transport.active {
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+
+        .cat-entertainment .cat-amount {
+            color: #a855f7;
+        }
+
+        .cat-entertainment::after {
+            background: radial-gradient(circle at center, rgba(168, 85, 247, 0.08), transparent 70%);
+        }
+
+        .cat-entertainment.active {
+            border-color: rgba(168, 85, 247, 0.4);
+        }
+
+        .cat-health .cat-amount {
+            color: #ef4444;
+        }
+
+        .cat-health::after {
+            background: radial-gradient(circle at center, rgba(239, 68, 68, 0.08), transparent 70%);
+        }
+
+        .cat-health.active {
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .cat-education .cat-amount {
+            color: #06b6d4;
+        }
+
+        .cat-education::after {
+            background: radial-gradient(circle at center, rgba(6, 182, 212, 0.08), transparent 70%);
+        }
+
+        .cat-education.active {
+            border-color: rgba(6, 182, 212, 0.4);
+        }
+
+        .cat-rent .cat-amount {
+            color: #f59e0b;
+        }
+
+        .cat-rent::after {
+            background: radial-gradient(circle at center, rgba(245, 158, 11, 0.08), transparent 70%);
+        }
+
+        .cat-rent.active {
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        .cat-utilities .cat-amount {
+            color: #14b8a6;
+        }
+
+        .cat-utilities::after {
+            background: radial-gradient(circle at center, rgba(20, 184, 166, 0.08), transparent 70%);
+        }
+
+        .cat-utilities.active {
+            border-color: rgba(20, 184, 166, 0.4);
+        }
+
+        /* ===== EXPENSE TABLE ===== */
+        .table-wrapper {
+            background: var(--bg-glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            animation: fadeUp 0.5s ease 0.3s both;
+        }
+
+        .table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .table-header h2 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-sm);
+            padding: 8px 14px;
+        }
+
+        .search-box input {
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            width: 180px;
+            font-family: inherit;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-icon {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        thead th {
+            text-align: left;
+            padding: 14px 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-glass);
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            transition: var(--transition);
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        tbody td {
+            padding: 14px 20px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            vertical-align: middle;
+        }
+
+        .td-category {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cat-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .td-amount {
+            font-weight: 700;
+            color: var(--text-primary) !important;
+        }
+
+        .td-date {
+            color: var(--text-muted) !important;
+            font-size: 0.82rem;
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .btn-delete:hover {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-xl);
+            padding: 0;
+            width: 100%;
+            max-width: 480px;
+            transform: translateY(30px) scale(0.95);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        .modal-overlay.open .modal {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-top {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.15));
+            padding: 28px 28px 20px;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .modal-top h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #c084fc, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .modal-top p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .modal-body {
+            padding: 24px 28px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 7px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--accent-indigo);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        .field select option {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            padding-top: 4px;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-save {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-purple));
+            border: none;
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-save:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 28px rgba(99, 102, 241, 0.45);
+        }
+
+        /* ===== TOAST ===== */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #fff;
+            animation: toastIn 0.4s ease, toastOut 0.4s ease 2.6s forwards;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast-success {
+            background: linear-gradient(135deg, #059669, #10b981);
+        }
+
+        .toast-error {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(60px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+                transform: translateX(60px);
+            }
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            .header-left h1 {
+                font-size: 1.5rem;
+            }
+
+            .summary-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .categories-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+
+            .field-row {
+                grid-template-columns: 1fr;
+            }
+
+            .modal {
+                max-width: 100%;
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Animated background orbs -->
+    <div class="bg-orbs">
+        <div class="orb"></div>
+        <div class="orb"></div>
+        <div class="orb"></div>
+    </div>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-top">
+                <h2>✨ Add New Expense</h2>
+                <p>Fill in the details to track your spending</p>
+            </div>
+            <div class="modal-body">
+                <div class="field-row">
+                    <div class="field">
+                        <label for="expenseDate">Date</label>
+                        <input type="date" id="expenseDate">
+                    </div>
+                    <div class="field">
+                        <label for="expenseAmount">Amount (₹)</label>
+                        <input type="number" id="expenseAmount" placeholder="0.00" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="expenseCategory">Category</label>
+                    <select id="expenseCategory">
+                        <option value="">— Select category —</option>
+                        <option value="Food">🍔 Food</option>
+                        <option value="Groceries">🛒 Groceries</option>
+                        <option value="Transport">🚗 Transport</option>
+                        <option value="Entertainment">🎬 Entertainment</option>
+                        <option value="Health">💊 Health</option>
+                        <option value="Education">📚 Education</option>
+                        <option value="Rent">🏠 Rent</option>
+                        <option value="Utilities">💡 Utilities</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="expenseDesc">Description</label>
+                    <input type="text" id="expenseDesc" placeholder="e.g. Lunch at restaurant">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-cancel" id="btnCancel">Cancel</button>
+                    <button class="btn-save" id="btnSave">Save Expense</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App -->
+    <div class="app">
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1>💰 Expense Tracker</h1>
+                <p>Track every penny, master your money</p>
+            </div>
+            <button class="btn-add" id="btnAdd">
+                <span style="font-size:1.2rem;">＋</span> Add Expense
+            </button>
+        </header>
+
+        <!-- Summary cards -->
+        <div class="summary-row">
+            <div class="summary-card sc-total">
+                <div class="icon-ring">💎</div>
+                <div class="label">Total Spent</div>
+                <div class="value" id="totalSpent">₹0</div>
+            </div>
+            <div class="summary-card sc-today">
+                <div class="icon-ring">📅</div>
+                <div class="label">Today</div>
+                <div class="value" id="todaySpent">₹0</div>
+            </div>
+            <div class="summary-card sc-month">
+                <div class="icon-ring">📊</div>
+                <div class="label">This Month</div>
+                <div class="value" id="monthSpent">₹0</div>
+            </div>
+            <div class="summary-card sc-count">
+                <div class="icon-ring">🧾</div>
+                <div class="label">Transactions</div>
+                <div class="value" id="totalCount">0</div>
+            </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="section-title">Categories</div>
+        <div class="categories-grid" id="categoriesGrid">
+            <!-- rendered by JS -->
+        </div>
+
+        <!-- Expenses table -->
+        <div class="table-wrapper">
+            <div class="table-header">
+                <h2>Recent Expenses</h2>
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="searchInput" placeholder="Search expenses...">
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="expenseBody">
+                        <!-- rendered by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ===== CATEGORY CONFIG =====
+        const CATEGORIES = [
+            { key: 'Food', icon: '🍔', color: '#f97316', cssClass: 'cat-food' },
+            { key: 'Groceries', icon: '🛒', color: '#22c55e', cssClass: 'cat-groceries' },
+            { key: 'Transport', icon: '🚗', color: '#3b82f6', cssClass: 'cat-transport' },
+            { key: 'Entertainment', icon: '🎬', color: '#a855f7', cssClass: 'cat-entertainment' },
+            { key: 'Health', icon: '💊', color: '#ef4444', cssClass: 'cat-health' },
+            { key: 'Education', icon: '📚', color: '#06b6d4', cssClass: 'cat-education' },
+            { key: 'Rent', icon: '🏠', color: '#f59e0b', cssClass: 'cat-rent' },
+            { key: 'Utilities', icon: '💡', color: '#14b8a6', cssClass: 'cat-utilities' },
+        ];
+
+        // ===== STATE =====
+        let expenses = JSON.parse(localStorage.getItem('expenses') || '[]');
+        let activeFilter = null; // null = show all
+
+        // ===== HELPERS =====
+        const $ = id => document.getElementById(id);
+        const today = () => new Date().toISOString().slice(0, 10);
+        const formatCurrency = n => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        const catMeta = key => CATEGORIES.find(c => c.key === key) || { icon: '📦', color: '#94a3b8', cssClass: '' };
+
+        function save() { localStorage.setItem('expenses', JSON.stringify(expenses)); }
+
+        function toast(msg, type = 'success') {
+            const el = document.createElement('div');
+            el.className = 'toast toast-' + type;
+            el.textContent = msg;
+            $('toastContainer').appendChild(el);
+            setTimeout(() => el.remove(), 3100);
+        }
+
+        // ===== RENDER CATEGORIES =====
+        function renderCategories() {
+            const grid = $('categoriesGrid');
+            grid.innerHTML = '';
+            CATEGORIES.forEach(cat => {
+                const total = expenses
+                    .filter(e => e.category === cat.key)
+                    .reduce((s, e) => s + Number(e.amount), 0);
+                const card = document.createElement('div');
+                card.className = `cat-card ${cat.cssClass}${activeFilter === cat.key ? ' active' : ''}`;
+                card.innerHTML = `
+                <span class="cat-icon">${cat.icon}</span>
+                <div class="cat-name">${cat.key}</div>
+                <div class="cat-amount">${formatCurrency(total)}</div>
+            `;
+                card.addEventListener('click', () => {
+                    activeFilter = activeFilter === cat.key ? null : cat.key;
+                    render();
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        // ===== RENDER SUMMARY =====
+        function renderSummary() {
+            const total = expenses.reduce((s, e) => s + Number(e.amount), 0);
+            const todayTotal = expenses.filter(e => e.date === today()).reduce((s, e) => s + Number(e.amount), 0);
+            const monthKey = today().slice(0, 7);
+            const monthTotal = expenses.filter(e => e.date && e.date.slice(0, 7) === monthKey).reduce((s, e) => s + Number(e.amount), 0);
+            $('totalSpent').textContent = formatCurrency(total);
+            $('todaySpent').textContent = formatCurrency(todayTotal);
+            $('monthSpent').textContent = formatCurrency(monthTotal);
+            $('totalCount').textContent = expenses.length;
+        }
+
+        // ===== RENDER TABLE =====
+        function renderTable() {
+            const body = $('expenseBody');
+            const query = ($('searchInput').value || '').toLowerCase();
+            let list = [...expenses].reverse(); // newest first
+            if (activeFilter) list = list.filter(e => e.category === activeFilter);
+            if (query) list = list.filter(e =>
+                (e.description || '').toLowerCase().includes(query) ||
+                (e.category || '').toLowerCase().includes(query) ||
+                (e.date || '').includes(query)
+            );
+
+            if (!list.length) {
+                body.innerHTML = `
+                <tr><td colspan="5">
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <p>${expenses.length ? 'No expenses match your filter' : 'No expenses yet — click "+ Add Expense" to get started!'}</p>
+                    </div>
+                </td></tr>`;
+                return;
+            }
+
+            body.innerHTML = list.map(e => {
+                const m = catMeta(e.category);
+                return `<tr>
+                <td class="td-date">${e.date}</td>
+                <td><div class="td-category"><span class="cat-dot" style="background:${m.color}"></span>${m.icon} ${e.category}</div></td>
+                <td>${e.description}</td>
+                <td class="td-amount">${formatCurrency(e.amount)}</td>
+                <td><button class="btn-delete" onclick="deleteExpense('${e.id}')">Delete</button></td>
+            </tr>`;
+            }).join('');
+        }
+
+        function render() {
+            renderSummary();
+            renderCategories();
+            renderTable();
+        }
+
+        // ===== ADD EXPENSE =====
+        function addExpense() {
+            const date = $('expenseDate').value;
+            const amount = $('expenseAmount').value;
+            const category = $('expenseCategory').value;
+            const description = $('expenseDesc').value.trim();
+
+            if (!date || !amount || !category || !description) {
+                toast('Please fill in all fields', 'error');
+                return;
+            }
+            if (isNaN(amount) || Number(amount) <= 0) {
+                toast('Amount must be a positive number', 'error');
+                return;
+            }
+
+            expenses.push({
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                date, category, description,
+                amount: parseFloat(amount).toFixed(2)
+            });
+            save();
+            closeModal();
+            render();
+            toast('Expense added successfully! 🎉');
+        }
+
+        // ===== DELETE EXPENSE =====
+        function deleteExpense(id) {
+            expenses = expenses.filter(e => e.id !== id);
+            save();
+            render();
+            toast('Expense deleted');
+        }
+
+        // ===== MODAL =====
+        function openModal() {
+            $('expenseDate').value = today();
+            $('expenseAmount').value = '';
+            $('expenseCategory').value = activeFilter || '';
+            $('expenseDesc').value = '';
+            $('modalOverlay').classList.add('open');
+        }
+        function closeModal() { $('modalOverlay').classList.remove('open'); }
+
+        // ===== EVENTS =====
+        $('btnAdd').addEventListener('click', openModal);
+        $('btnCancel').addEventListener('click', closeModal);
+        $('btnSave').addEventListener('click', addExpense);
+        $('modalOverlay').addEventListener('click', e => { if (e.target === $('modalOverlay')) closeModal(); });
+        $('searchInput').addEventListener('input', renderTable);
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // ===== INIT =====
+        render();
+    </script>
+</body>
+
+</html>
